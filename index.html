@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>The Urban — Smash Burger</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+:root{
+  --bg:#0D0D0D;
+  --surface:#161616;
+  --border:#2A2A2A;
+  --white:#EFEFEF;
+  --gray:#606060;
+  --red:#D92B2B;
+  --red2:#FF3333;
+  --font-display:'Anton',sans-serif;
+  --font-body:'Space Grotesk',sans-serif;
+}
+
+html,body{height:100%;overflow:hidden}
+
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:var(--font-body);
+  display:flex;
+  flex-direction:column;
+}
+
+/* ── SPLASH ── */
+#splash{
+  position:fixed;inset:0;
+  background:#0D0D0D;
+  z-index:900;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:0;
+  cursor:pointer;
+  overflow:hidden;
+}
+#splash::before{
+  content:'';
+  position:absolute;
+  width:500px;height:500px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(217,43,43,0.12) 0%,transparent 70%);
+  animation:pulse 3s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:0.6}50%{transform:scale(1.15);opacity:1}}
+
+.splash-logo{
+  width:220px;
+  position:relative;z-index:1;
+  opacity:0;
+  transform:scale(0.8);
+  animation:logoIn 0.8s cubic-bezier(0.34,1.56,0.64,1) 0.4s forwards;
+}
+@keyframes logoIn{to{opacity:1;transform:scale(1)}}
+
+.splash-bar{
+  width:1px;height:0;
+  background:var(--red);
+  position:relative;z-index:1;
+  margin-top:32px;
+  animation:barGrow 0.4s ease 1.2s forwards;
+}
+@keyframes barGrow{to{height:48px}}
+
+.splash-tap{
+  font-family:var(--font-body);
+  font-size:10px;letter-spacing:5px;
+  color:var(--gray);text-transform:uppercase;
+  position:relative;z-index:1;
+  margin-top:16px;
+  opacity:0;
+  animation:fadeIn 0.4s ease 1.7s forwards;
+}
+@keyframes fadeIn{to{opacity:1}}
+
+.splash-out{
+  animation:splashZoom 0.6s cubic-bezier(0.55,0,0.9,0.5) forwards!important;
+}
+@keyframes splashZoom{
+  0%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(12)}
+}
+
+/* ── HEADER ── */
+header{
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  padding:0 20px;
+  height:68px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+  position:relative;z-index:10;
+}
+.hdr-logo{
+  height:48px;
+  opacity:0.9;
+}
+.hdr-tag{
+  font-family:var(--font-body);
+  font-size:9px;letter-spacing:4px;
+  color:var(--gray);text-transform:uppercase;
+  border:1px solid var(--border);
+  padding:5px 10px;
+  border-radius:2px;
+}
+
+/* ── SCROLL AREA ── */
+#app{
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:smooth;
+  opacity:0;
+  transition:opacity 0.4s ease;
+}
+#app.visible{opacity:1}
+#app::-webkit-scrollbar{display:none}
+
+/* ── HERO ── */
+.hero{
+  padding:36px 20px 28px;
+  position:relative;
+  overflow:hidden;
+}
+.hero-number{
+  font-family:var(--font-display);
+  font-size:120px;
+  line-height:1;
+  color:var(--surface);
+  position:absolute;
+  top:0;right:-10px;
+  user-select:none;
+  letter-spacing:-4px;
+}
+.hero-eyebrow{
+  font-size:10px;letter-spacing:6px;
+  color:var(--red);text-transform:uppercase;
+  margin-bottom:12px;
+  display:flex;align-items:center;gap:10px;
+}
+.hero-eyebrow::before{
+  content:'';display:block;
+  width:20px;height:1px;background:var(--red);
+}
+.hero-title{
+  font-family:var(--font-display);
+  font-size:56px;line-height:0.88;
+  letter-spacing:1px;text-transform:uppercase;
+  position:relative;z-index:1;
+}
+.hero-title span{
+  color:var(--red);
+  display:block;
+}
+.hero-sub{
+  margin-top:16px;
+  font-size:12px;color:var(--gray);
+  letter-spacing:1px;
+  position:relative;z-index:1;
+}
+
+/* ── DIVIDER ── */
+.divider{
+  display:flex;align-items:center;gap:12px;
+  padding:0 20px 20px;
+}
+.divider-line{flex:1;height:1px;background:var(--border)}
+.divider-label{
+  font-size:9px;letter-spacing:5px;color:var(--gray);text-transform:uppercase;
+}
+
+/* ── BURGER LIST ── */
+.burger-list{
+  padding:0 16px;
+  display:flex;flex-direction:column;
+  gap:2px;
+}
+
+.burger-item{
+  position:relative;
+  cursor:pointer;
+  transition:background 0.15s;
+  border-radius:0;
+  overflow:hidden;
+}
+
+/* número absoluto de fundo */
+.burger-bg-num{
+  font-family:var(--font-display);
+  font-size:96px;
+  color:rgba(255,255,255,0.02);
+  position:absolute;
+  right:12px;top:50%;transform:translateY(-50%);
+  user-select:none;
+  transition:color 0.2s;
+  line-height:1;
+}
+.burger-item.open .burger-bg-num{color:rgba(217,43,43,0.06)}
+
+/* linha principal do burger */
+.burger-main{
+  display:flex;align-items:center;
+  padding:18px 16px;
+  gap:16px;
+  position:relative;z-index:1;
+  border:1px solid transparent;
+  border-radius:6px;
+  transition:border-color 0.2s,background 0.2s;
+}
+.burger-item.open .burger-main{
+  border-color:var(--red);
+  background:rgba(217,43,43,0.04);
+  border-radius:6px 6px 0 0;
+}
+
+.b-index{
+  font-family:var(--font-display);
+  font-size:13px;color:var(--red);
+  letter-spacing:2px;
+  flex-shrink:0;
+  width:28px;
+}
+.b-info{flex:1;min-width:0}
+.b-name{
+  font-family:var(--font-display);
+  font-size:28px;line-height:0.95;
+  letter-spacing:0.5px;
+  text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.b-desc{
+  font-size:11px;color:var(--gray);
+  margin-top:4px;letter-spacing:0.3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.b-right{
+  display:flex;flex-direction:column;align-items:flex-end;gap:6px;
+  flex-shrink:0;
+}
+.b-price{
+  font-family:var(--font-display);
+  font-size:22px;
+  color:var(--white);
+}
+.b-arrow{
+  width:24px;height:24px;
+  border:1px solid var(--border);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:var(--gray);
+  transition:all 0.25s;
+}
+.burger-item.open .b-arrow{
+  background:var(--red);
+  border-color:var(--red);
+  color:#fff;
+  transform:rotate(180deg);
+}
+
+/* ── EXPAND PANEL ── */
+.burger-expand{
+  max-height:0;overflow:hidden;
+  transition:max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+  background:rgba(217,43,43,0.03);
+  border:1px solid var(--red);
+  border-top:none;
+  border-radius:0 0 6px 6px;
+  margin-bottom:1px;
+}
+.burger-item.open .burger-expand{max-height:320px}
+
+.expand-inner{padding:16px 16px 20px}
+
+.exp-section-title{
+  font-size:8px;letter-spacing:5px;
+  color:var(--red);text-transform:uppercase;
+  margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;
+}
+.exp-section-title::after{
+  content:'';flex:1;height:1px;background:rgba(217,43,43,0.2);
+}
+
+.tag-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+
+.tag{
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);
+  border-radius:2px;
+  padding:5px 10px;
+  font-size:11px;color:var(--gray);
+  letter-spacing:0.3px;
+  font-family:var(--font-body);
+  transition:border-color 0.15s;
+}
+
+.exp-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:14px;
+  border-top:1px solid rgba(255,255,255,0.06);
+}
+.exp-note{font-size:10px;color:var(--gray);letter-spacing:0.5px}
+.exp-price-big{
+  font-family:var(--font-display);
+  font-size:32px;
+  color:var(--white);
+}
+
+/* ── FOOTER STRIP ── */
+.footer-strip{
+  padding:24px 20px 32px;
+  margin-top:20px;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.ft-brand{
+  font-family:var(--font-display);
+  font-size:18px;letter-spacing:1px;
+  text-transform:uppercase;
+  color:var(--gray);
+}
+.ft-brand span{color:var(--red)}
+.ft-logo{
+  height:28px;
+  opacity:0.25;
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" onclick="enterApp()">
+  <img class="splash-logo" src="https://i.ibb.co/v6LRsVzk/Chat-GPT-Image-1-de-abr-de-2026-09-22-28.png" alt="The Urban">
+  <div class="splash-bar"></div>
+  <div class="splash-tap">toque para entrar</div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <img class="hdr-logo" src="https://i.ibb.co/v6LRsVzk/Chat-GPT-Image-1-de-abr-de-2026-09-22-28.png" alt="The Urban">
+  <div class="hdr-tag">Smash Burger</div>
+</header>
+
+<!-- APP -->
+<div id="app">
+
+  <div class="hero">
+    <div class="hero-number">06</div>
+    <div class="hero-eyebrow">Cardápio</div>
+    <h1 class="hero-title">
+      Smash<span>Burgers</span>
+    </h1>
+    <p class="hero-sub">Blend artesanal · Smashado na hora · Entrega iFood</p>
+  </div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-label">6 opções</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="burger-list">
+
+    <!-- 01 -->
+    <div class="burger-item" onclick="toggle(this)">
+      <div class="burger-bg-num">01</div>
+      <div class="burger-main">
+        <div class="b-index">01</div>
+        <div class="b-info">
+          <div class="b-name">Urban Classic</div>
+          <div class="b-desc">Queijo americano · Picles · Molho Urban</div>
+        </div>
+        <div class="b-right">
+          <div class="b-price">R$26</div>
+          <div class="b-arrow">▾</div>
+        </div>
+      </div>
+      <div class="burger-expand">
+        <div class="expand-inner">
+          <div class="exp-section-title">Ingredientes</div>
+          <div class="tag-wrap">
+            <span class="tag">2× Smash 90g</span>
+            <span class="tag">2× Queijo Americano</span>
+            <span class="tag">Alface</span>
+            <span class="tag">Tomate</span>
+            <span class="tag">Cebola Caramelizada</span>
+            <span class="tag">Picles</span>
+            <span class="tag">Molho Urban</span>
+            <span class="tag">Brioche</span>
+          </div>
+          <div class="exp-footer">
+            <div class="exp-note">smash duplo</div>
+            <div class="exp-price-big">R$26</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 -->
+    <div class="burger-item" onclick="toggle(this)">
+      <div class="burger-bg-num">02</div>
+      <div class="burger-main">
+        <div class="b-index">02</div>
+        <div class="b-info">
+          <div class="b-name">Double Smash</div>
+          <div class="b-desc">Queijo prato · Bacon · Mostarda Dijon</div>
+        </div>
+        <div class="b-right">
+          <div class="b-price">R$34</div>
+          <div class="b-arrow">▾</div>
+        </div>
+      </div>
+      <div class="burger-expand">
+        <div class="expand-inner">
+          <div class="exp-section-title">Ingredientes</div>
+          <div class="tag-wrap">
+            <span class="tag">3× Smash 90g</span>
+            <span class="tag">3× Queijo Prato</span>
+            <span class="tag">Bacon Crocante</span>
+            <span class="tag">Alface</span>
+            <span class="tag">Tomate</span>
+            <span class="tag">Picles</span>
+            <span class="tag">Mostarda Dijon</span>
+            <span class="tag">Brioche Duplo</span>
+          </div>
+          <div class="exp-footer">
+            <div class="exp-note">smash triplo</div>
+            <div class="exp-price-big">R$34</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03 -->
+    <div class="burger-item" onclick="toggle(this)">
+      <div class="burger-bg-num">03</div>
+      <div class="burger-main">
+        <div class="b-index">03</div>
+        <div class="b-info">
+          <div class="b-name">Cheddar Bomb</div>
+          <div class="b-desc">Cheddar cremoso · Bacon · Cebola Crispy</div>
+        </div>
+        <div class="b-right">
+          <div class="b-price">R$32</div>
+          <div class="b-arrow">▾</div>
+        </div>
+      </div>
+      <div class="burger-expand">
+        <div class="expand-inner">
+          <div class="exp-section-title">Ingredientes</div>
+          <div class="tag-wrap">
+            <span class="tag">2× Smash 90g</span>
+            <span class="tag">Cheddar Cremoso</span>
+            <span class="tag">Bacon em Tiras</span>
+            <span class="tag">Cebola Crispy</span>
+            <span class="tag">Picles</span>
+            <span class="tag">Molho BBQ</span>
+            <span class="tag">Brioche c/ Gergelim</span>
+          </div>
+          <div class="exp-footer">
+            <div class="exp-note">smash duplo</div>
+            <div class="exp-price-big">R$32</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04 -->
+    <div class="burger-item" onclick="toggle(this)">
+      <div class="burger-bg-num">04</div>
+      <div class="burger-main">
+        <div class="b-index">04</div>
+        <div class="b-info">
+          <div class="b-name">Street Picles</div>
+          <div class="b-desc">Picles farto · Jalapeño · Molho Ranch</div>
+        </div>
+        <div class="b-right">
+          <div class="b-price">R$28</div>
+          <div class="b-arrow">▾</div>
+        </div>
+      </div>
+      <div class="burger-expand">
+        <div class="expand-inner">
+          <div class="exp-section-title">Ingredientes</div>
+          <div class="tag-wrap">
+            <span class="tag">2× Smash 90g</span>
+            <span class="tag">2× Queijo Americano</span>
+            <span class="tag">Picles Farto</span>
+            <span class="tag">Cebola Roxa</span>
+            <span class="tag">Jalapeño</span>
+            <span class="tag">Molho Ranch</span>
+            <span class="tag">Brioche</span>
+          </div>
+          <div class="exp-footer">
+            <div class="exp-note">smash duplo</div>
+            <div class="exp-price-big">R$28</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05 -->
+    <div class="burger-item" onclick="toggle(this)">
+      <div class="burger-bg-num">05</div>
+      <div class="burger-main">
+        <div class="b-index">05</div>
+        <div class="b-info">
+          <div class="b-name">BBQ Bacon</div>
+          <div class="b-desc">Bacon duplo · Cebola caramelizada · BBQ</div>
+        </div>
+        <div class="b-right">
+          <div class="b-price">R$36</div>
+          <div class="b-arrow">▾</div>
+        </div>
+      </div>
+      <div class="burger-expand">
+        <div class="expand-inner">
+          <div class="exp-section-title">Ingredientes</div>
+          <div class="tag-wrap">
+            <span class="tag">3× Smash 90g</span>
+            <span class="tag">2× Queijo Prato</span>
+            <span class="tag">Bacon Duplo</span>
+            <span class="tag">Cebola Caramelizada</span>
+            <span class="tag">Molho BBQ</span>
+            <span class="tag">Alface</span>
+            <span class="tag">Brioche c/ Gergelim</span>
+          </div>
+          <div class="exp-footer">
+            <div class="exp-note">smash triplo</div>
+            <div class="exp-price-big">R$36</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 06 -->
+    <div class="burger-item" onclick="toggle(this)">
+      <div class="burger-bg-num">06</div>
+      <div class="burger-main">
+        <div class="b-index">06</div>
+        <div class="b-info">
+          <div class="b-name">Urban Especial</div>
+          <div class="b-desc">Gruyère · Rúcula · Maionese Trufada</div>
+        </div>
+        <div class="b-right">
+          <div class="b-price">R$38</div>
+          <div class="b-arrow">▾</div>
+        </div>
+      </div>
+      <div class="burger-expand">
+        <div class="expand-inner">
+          <div class="exp-section-title">Ingredientes</div>
+          <div class="tag-wrap">
+            <span class="tag">3× Smash 90g</span>
+            <span class="tag">Queijo Gruyère</span>
+            <span class="tag">Bacon Artesanal</span>
+            <span class="tag">Cebola Roxa</span>
+            <span class="tag">Rúcula</span>
+            <span class="tag">Tomate Seco</span>
+            <span class="tag">Maionese Trufada</span>
+            <span class="tag">Brioche Premium</span>
+          </div>
+          <div class="exp-footer">
+            <div class="exp-note">smash triplo · premium</div>
+            <div class="exp-price-big">R$38</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /burger-list -->
+
+  <div class="footer-strip">
+    <div class="ft-brand">The <span>Urban</span> Smash</div>
+    <img class="ft-logo" src="https://i.ibb.co/v6LRsVzk/Chat-GPT-Image-1-de-abr-de-2026-09-22-28.png" alt="">
+  </div>
+
+</div><!-- /app -->
+
+<script>
+function enterApp(){
+  const s=document.getElementById('splash');
+  s.classList.add('splash-out');
+  setTimeout(()=>{
+    s.style.display='none';
+    document.getElementById('app').classList.add('visible');
+  },600);
+}
+setTimeout(()=>{
+  const s=document.getElementById('splash');
+  if(s.style.display!=='none') enterApp();
+},4800);
+
+function toggle(el){
+  const wasOpen=el.classList.contains('open');
+  document.querySelectorAll('.burger-item.open').forEach(i=>{
+    if(i!==el) i.classList.remove('open');
+  });
+  el.classList.toggle('open',!wasOpen);
+  if(!wasOpen){
+    setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+  }
+  if(navigator.vibrate) navigator.vibrate(20);
+}
+</script>
+</body>
+</html>
